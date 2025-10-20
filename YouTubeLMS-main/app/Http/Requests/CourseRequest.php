@@ -27,7 +27,7 @@ class CourseRequest extends FormRequest
             'subcategory_id' => 'required|integer|exists:sub_categories,id',
             'instructor_id' => 'required|integer|exists:users,id', // Assuming instructors are stored in users table
             'course_image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048', // Max 2MB
-            'video_file' => 'nullable|file|mimes:mp4,avi,mov,wmv,flv,webm|max:102400', // Max 100MB for video
+            'video_file' => 'nullable|file|mimes:mp4,avi,mov,wmv,flv,webm|max:1048576', // Max 1GB for video
             'course_title' => 'required|string',
             'course_name' => 'required|string',
             'course_name_slug' => "nullable|string|unique:courses,course_name_slug,{$courseId}", // Update conditionally
@@ -41,9 +41,9 @@ class CourseRequest extends FormRequest
             'selling_price' => 'required|integer|min:0',
             'discount_price' => 'nullable|integer|min:0|lte:selling_price', // Discount should not exceed selling price
             'prerequisites' => 'nullable|string|max:10000',
-            'bestseller' => 'nullable|in:yes,no',
-            'featured' => 'nullable|in:yes,no',
-            'highestrated' => 'nullable|in:yes,no',
+            'bestseller' => 'nullable|in:1,0,yes,no',
+            'featured' => 'nullable|in:1,0,yes,no',
+            'highestrated' => 'nullable|in:1,0,yes,no',
             'course_goals.*' => 'nullable'
 
         ];

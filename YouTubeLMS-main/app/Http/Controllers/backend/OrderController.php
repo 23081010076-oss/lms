@@ -24,10 +24,32 @@ class OrderController extends Controller
 
     public function order(OrderRequest $request)
     {
+        $validatedData = $request->validated();
+        
+        // Get cart data and populate course information
+        $guestToken = $request->cookie('guest_token') ?? Str::uuid();
+        $cart = Cart::with('course')->where('guest_token', $guestToken)->get();
+        
+        if ($cart->isEmpty()) {
+            return redirect()->back()->withErrors(['error' => 'Your cart is empty. Please add courses to cart first.']);
+        }
+        
+        // Populate course data from cart
+        $validatedData['course_id'] = $cart->pluck('course_id')->toArray();
+        $validatedData['instructor_id'] = $cart->pluck('course.instructor_id')->toArray();
+        $validatedData['course_name'] = $cart->pluck('course.course_name')->toArray();
+        $validatedData['course_image'] = $cart->pluck('course.course_image')->toArray();
+        $validatedData['course_price'] = $cart->pluck('course.discount_price')->toArray();
+        
+        // Calculate total from cart
+        $total = $cart->sum(function ($item) {
+            return $item->course->discount_price ?? $item->course->selling_price;
+        });
+        $validatedData['total_price'] = $total;
 
-        session()->put('stripe_data', $request->validated());
+        session()->put('stripe_data', $validatedData);
         // Call the service to process the payment
-        return $this->paymentService->processPayment($request->validated());
+        return $this->paymentService->processPayment($validatedData);
     }
 
      public function success(Request $request)

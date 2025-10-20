@@ -70,8 +70,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 
      /* control Course  */
 
-    Route::resource('course', AdminCourseController::class);
-    Route::post('/course-status', [AdminCourseController::class, 'courseStatus'])->name('course.status');
+    Route::middleware(['large.upload'])->group(function () {
+        Route::resource('course', AdminCourseController::class);
+        Route::post('/course-status', [AdminCourseController::class, 'courseStatus'])->name('course.status');
+    });
     Route::get('subcategories/{categoryId}', [CategoryController::class, 'getSubcategories']);
 
     /*  order controller  */

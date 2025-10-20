@@ -22,18 +22,20 @@ class OrderRequest extends FormRequest
     public function rules(): array
     {
        return [
-            'first_name' => 'required|string',
-            'last_name' => 'required|string',
-            'email' => 'required|email',
-            'phone' => 'required|string',
-            'address' => 'required|string',
-            'payment_type' => 'required|string',
-            'course_id' => 'required|array',
-            'instructor_id' => 'required|array',
-            'course_name' => 'required|array',
-            'course_image' => 'required|array',
-            'course_price' => 'required|array',
-            'total_price' => 'required|numeric',
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'required|string|max:20',
+            'address' => 'required|string|max:500',
+            'payment_type' => 'required|string|in:stripe,paypal',
+            'total_price' => 'required|numeric|min:0',
+            
+            // Optional fields for course data (will be populated from cart)
+            'course_id' => 'nullable|array',
+            'instructor_id' => 'nullable|array',
+            'course_name' => 'nullable|array',
+            'course_image' => 'nullable|array',
+            'course_price' => 'nullable|array',
 
         ];
     }

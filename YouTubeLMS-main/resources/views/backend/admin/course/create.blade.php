@@ -137,8 +137,9 @@
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="video_file" class="form-label">Upload Video File</label>
-                                <input type="file" class="form-control" name="video_file" id="video_file" accept="video/*">
-                                <small class="text-muted">Supported formats: MP4, AVI, MOV, WMV, FLV, WebM (Max: 100MB)</small>
+                            <input type="file" class="form-control" name="video_file" id="video_file" accept="video/*">
+                            <small class="text-muted">Supported formats: MP4, AVI, MOV, WMV, FLV, WebM (Max: 1GB)</small>
+                            <small class="text-warning d-block">💡 For larger videos, use YouTube URL instead</small>
                                 <video id="videoFilePreview" style="margin-top: 15px; display: none; width: 100%; height: 300px;" controls></video>
                             </div>
                         </div>
@@ -341,21 +342,29 @@ $(document).ready(function() {
         const videoPreview = document.getElementById('videoFilePreview');
         
         if (file) {
-            // Check file size (100MB = 104857600 bytes)
-            if (file.size > 104857600) {
-                alert('File size too large. Maximum size is 100MB.');
+            // Check file size (1GB = 1073741824 bytes)
+            if (file.size > 1073741824) {
+                alert('File size too large. Maximum size is 1GB. For larger files, please use YouTube URL instead.');
                 this.value = '';
                 return;
             }
             
+            // Show loading message
+            videoPreview.style.display = 'block';
+            videoPreview.src = '';
+            videoPreview.innerHTML = '<div class="text-center p-4"><i class="la la-spinner la-spin"></i> Loading preview...</div>';
+            
             // Create object URL for preview
             const objectURL = URL.createObjectURL(file);
             videoPreview.src = objectURL;
-            videoPreview.style.display = 'block';
             
             // Clean up object URL when video loads
             videoPreview.onloadeddata = function() {
                 URL.revokeObjectURL(objectURL);
+            };
+            
+            videoPreview.onerror = function() {
+                videoPreview.innerHTML = '<div class="text-center p-4 text-danger">Error loading video preview</div>';
             };
         } else {
             videoPreview.style.display = 'none';

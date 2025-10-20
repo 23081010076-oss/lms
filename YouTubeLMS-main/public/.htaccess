@@ -19,3 +19,17 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Increase upload limits (1GB support)
+php_value upload_max_filesize 1024M
+php_value post_max_size 1024M
+php_value max_execution_time 600
+php_value max_input_time 600
+php_value memory_limit 512M
+php_value max_file_uploads 20
+php_value file_uploads On
+
+# Additional settings for large uploads
+php_value max_input_vars 3000
+php_value suhosin.post.max_vars 3000
+php_value suhosin.request.max_vars 3000
